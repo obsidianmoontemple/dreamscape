@@ -1,5 +1,5 @@
-# Somnivael has moved
+# SomnuMatrix has moved
 
-The game now lives at https://somnivael.com/
+The game now lives at https://play.obsidianmoontemple.com/
 
-This repository only forwards the old address (https://play.obsidianmoontemple.com/) there. Do not publish the game here.
+This repository only forwards the old address there. Do not publish the game here.
