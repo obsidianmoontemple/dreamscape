@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<title>SomnuMatrix has moved</title>
+<title>Somnivael has moved</title>
 <!-- The game's old address. tools/build-old-address.js writes this page as every
-     page of the old site (and its 404), with https://play.obsidianmoontemple.com/ filled in. It sends the
+     page of the old site (and its 404), with https://somnivael.com/ filled in. It sends the
      visitor to the same page at the new address, keeping everything after the
      address (?play&invite=..., #tokens) so printed links and QR codes still work.
      Anything this device kept at the old address (dreams, settings, photos) is
@@ -26,7 +26,7 @@ button.plain{background:transparent;color:var(--gold);border:1px solid var(--gol
 </head>
 <body>
 <main>
-  <h1>SomnuMatrix has a new home</h1>
+  <h1>Somnivael has a new home</h1>
   <p id="say">Taking you there now…</p>
   <div id="ask" hidden>
     <p>Your dreams, photos and films on this device are coming with you. Tap below and they will open at the new address.</p>
@@ -38,10 +38,12 @@ button.plain{background:transparent;color:var(--gold);border:1px solid var(--gol
 <script>
 (function(){
 "use strict";
-var NEW_BASE="https://play.obsidianmoontemple.com/";            /* e.g. https://somnumatrix.com/ */
+var NEW_BASE="https://somnivael.com/";            /* e.g. https://somnivael.com/ */
 var NEW_ORIGIN=new URL(NEW_BASE).origin;
-var OLD_DIR="/dreamscape/";              /* e.g. /dreamscape/ */
-var MOVED="somnu.movedTo", DBS=["sm-memory-book","somnu-home-media"];
+var OLD_DIR="/";              /* e.g. / or /dreamscape/ */
+/* "already moved" note; a new name for each move: on 3 Dec 2026 the first switch to somnivael.com
+   was held back for an hour (DNS), so notes set then must not stop the real move from carrying */
+var MOVED="somnu.movedTo.somnivael2", DBS=["sm-memory-book","somnu-home-media"];
 var FRAG_MAX=600000;                    /* longest link we hand over; longer goes by tab */
 
 var rest=location.pathname.indexOf(OLD_DIR)===0?location.pathname.slice(OLD_DIR.length):location.pathname.replace(/^\/+/,"");
@@ -60,10 +62,27 @@ function lsSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
 try{ if(navigator.serviceWorker) navigator.serviceWorker.getRegistrations().then(function(rs){ rs.forEach(function(r){ r.unregister(); }); }).catch(function(){}); }catch(e){}
 try{ if(window.caches) caches.keys().then(function(ks){ ks.forEach(function(k){ if(/^somnu-/.test(k)) caches.delete(k); }); }).catch(function(){}); }catch(e){}
 
+/* an app made before the move only lets its own old address open inside it, so sending it on would
+   throw the player out to their browser: it asks them to update the app instead (5.0 phone, 1.2 PC,
+   1.1 WIDOW and newer know the new address and come through here as usual) */
+(function(){
+  var ua=navigator.userAgent||"", m, old=null;
+  if((m=/SomnuMatrixApp\/(\d+)/.exec(ua))&&+m[1]<5) old={what:"phone app",get:/GooglePlay/.test(ua)?"https://play.google.com/store/apps/details?id=com.somnucor.somnivael":NEW_BASE+"download/SomnuMatrix.apk"};
+  else if((m=/SomnuMatrixDesktop\/(\d+)\.(\d+)/.exec(ua))&&(+m[1]<1||(+m[1]===1&&+m[2]<2))) old={what:"PC app",get:NEW_BASE+"download/SomnuMatrix-Setup.exe"};
+  else if((m=/WidowDesktop\/(\d+)\.(\d+)/.exec(ua))&&+m[1]===1&&+m[2]<1) old={what:"WIDOW app",get:NEW_BASE+"download/WIDOW-Setup.exe"};
+  if(!old) return;
+  window.__oldApp=true;
+  document.querySelector("h1").textContent="Please update this app";
+  say("Somnivael now lives at "+NEW_BASE.replace(/^https:\/\//,"").replace(/\/$/,"")+". This "+old.what+" is from before the move, so it needs the new version. Your account, gold and friends are all safe.");
+  var l=document.getElementById("link"); l.href=old.get; l.textContent="Get the new version";
+  var p=document.createElement("p"), b=document.createElement("a"); b.href=target; b.textContent="Or play in your browser";
+  p.appendChild(b); l.parentNode.parentNode.appendChild(p);
+})();
+if(window.__oldApp) return;
 if(lsGet(MOVED)&&!again) return go();
 
 function readLs(){
-  var o={}; try{ for(var i=0;i<localStorage.length;i++){ var k=localStorage.key(i); if(k!==MOVED) o[k]=localStorage.getItem(k); } }catch(e){}
+  var o={}; try{ for(var i=0;i<localStorage.length;i++){ var k=localStorage.key(i); if(!/^somnu\.movedTo/.test(k)) o[k]=localStorage.getItem(k); } }catch(e){}
   return o;
 }
 function req(r){ return new Promise(function(res,rej){ r.onsuccess=function(){ res(r.result); }; r.onerror=function(){ rej(r.error); }; }); }
